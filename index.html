@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Definiendo la Transformación Digital (Dx) - OVA Interactivo</title>
+    
+    <!-- Dependencias CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configuración Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ea580c', // Naranja 600
+                        primaryDark: '#c2410c', // Naranja 700
+                        primaryLight: '#fff7ed', // Naranja 50
+                        accent: '#f97316', // Naranja 500
+                        textMain: '#374151', // Gray 700
+                        bgContent: '#f9fafb', // Gray 50
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Aislamiento Moodle-Proof */
+        #ova-root {
+            font-family: 'Inter', sans-serif !important;
+            background-color: #f9fafb !important;
+            color: #374151 !important;
+            line-height: 1.6 !important;
+        }
+
+        /* --- ESTILOS DEL AVATAR --- */
+        @keyframes pulse-ring-anim {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(6, 182, 212, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+        }
+        .pulse-ring { animation: pulse-ring-anim 2s infinite cubic-bezier(0.66, 0, 0, 1); }
+
+        @keyframes head-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .head-anim { animation: head-float 4s ease-in-out infinite; }
+
+        @keyframes eye-glow {
+            0%, 100% { filter: drop-shadow(0 0 2px #22d3ee); opacity: 0.9; }
+            50% { filter: drop-shadow(0 0 6px #22d3ee); opacity: 1; }
+        }
+        .robot-eye { animation: eye-glow 3s infinite; }
+
+        /* Ecualizador Visual */
+        .equalizer-bar {
+            width: 6px;
+            background-color: #f97316;
+            margin: 0 2px;
+            border-radius: 999px;
+            height: 10px;
+            transition: height 0.1s ease;
+        }
+        .eq-anim .equalizer-bar { animation: equalize 0.5s infinite alternate; }
+        .eq-anim .equalizer-bar:nth-child(1) { animation-delay: 0.1s; }
+        .eq-anim .equalizer-bar:nth-child(2) { animation-delay: 0.3s; }
+        .eq-anim .equalizer-bar:nth-child(3) { animation-delay: 0.5s; }
+        .eq-anim .equalizer-bar:nth-child(4) { animation-delay: 0.2s; }
+        .eq-anim .equalizer-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes equalize {
+            0% { height: 10px; }
+            100% { height: 25px; }
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(234, 88, 12, 0.1);
+        }
+
+        /* Visemas */
+        .viseme { display: none; }
+        .viseme.active { display: block; }
+
+        /* --- NAVEGACIÓN MEJORADA --- */
+        .nav-btn {
+            border: 1px solid rgba(255, 255, 255, 0.3); /* Borde sutil por defecto */
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: rgba(255, 255, 255, 0.1); /* Fondo muy sutil */
+        }
+        
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-1px);
+        }
+
+        /* ESTADO ACTIVO: Contraste Total */
+        .nav-btn.active {
+            background-color: #ffffff !important; 
+            color: #ea580c !important; /* Texto Naranja Intenso */
+            border-color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-weight: 700;
+            transform: scale(1.05);
+        }
+        
+        /* Ajustes scrollbar */
+        #content-area::-webkit-scrollbar { width: 8px; }
+        #content-area::-webkit-scrollbar-track { background: #fff7ed; }
+        #content-area::-webkit-scrollbar-thumb { background-color: #f97316; border-radius: 4px; }
+
+        /* Estilo para bloques de texto adicionales */
+        .deep-dive-text {
+            background-color: #fffaf0; /* Un crema muy suave */
+            border-left: 4px solid #f97316;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            font-size: 0.95rem;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+
+    <!-- Contenedor Principal OVA 
+         CAMBIO REALIZADO: w-[95%] y max-w-none para ocupar todo el ancho disponible -->
+    <div id="ova-root" class="w-[95%] max-w-none mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200 min-h-[650px] flex flex-col lg:flex-row relative">
+
+        <!-- PANEL IZQUIERDO: Avatar y Controles -->
+        <aside class="w-full lg:w-1/4 flex-shrink-0 bg-gray-50 border-r border-gray-200 p-6 flex flex-col items-center">
+            
+            <div class="glass-panel rounded-2xl p-6 shadow-xl w-full flex flex-col items-center text-center bg-white border-t-4 border-accent">
+                
+                <div class="relative mb-4 group cursor-pointer w-32 h-32">
+                    <!-- Contenedor para la animación de pulso -->
+                    <div id="avatar-ring" class="absolute inset-0 rounded-full"></div>
+                    
+                    <!-- AVATAR ROBOT HUMANOIDE -->
+                    <svg viewBox="0 0 200 200" class="w-full h-full rounded-full border-4 border-white shadow-md relative z-10 bg-slate-50 overflow-hidden">
+                        <defs>
+                            <linearGradient id="whiteShellGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#e2e8f0;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="metalShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#cbd5e1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#94a3b8;stop-opacity:1" />
+                            </linearGradient>
+                            <filter id="cyanGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="3" />
+                            </filter>
+                        </defs>
+
+                        <!-- Fondo -->
+                        <path d="M0,0 H200 V200 H0 Z" fill="#f8fafc" />
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="10,5" />
+
+                        <!-- Cuerpo -->
+                        <g id="robot-body">
+                            <path d="M20,200 Q50,165 80,165 L120,165 Q150,165 180,200 V220 H20 Z" fill="url(#whiteShellGradient)" stroke="#cbd5e1" stroke-width="1" />
+                            <path d="M75,165 Q100,180 125,165 V175 Q100,190 75,175 Z" fill="#cbd5e1" />
+                            <path d="M50,180 L60,200 M150,180 L140,200" stroke="#94a3b8" stroke-width="1" opacity="0.5" />
+                            <path d="M90,190 Q100,195 110,190 L108,200 Q100,205 92,200 Z" fill="#06b6d4" opacity="0.2" />
+                        </g>
+
+                        <!-- Cabeza -->
+                        <g class="head-anim">
+                            <path d="M85,150 L115,150 L120,175 L80,175 Z" fill="url(#metalShadow)" />
+                            <path d="M82,155 H118 M81,165 H119" stroke="#64748b" stroke-width="1" />
+                            <path d="M60,50 Q100,20 140,50 Q155,70 150,110 Q145,150 100,160 Q55,150 50,110 Q45,70 60,50" fill="url(#whiteShellGradient)" stroke="#cbd5e1" stroke-width="1" />
+                            
+                            <path d="M45,90 Q40,100 45,110 Q55,115 55,100 Q55,85 45,90" fill="#f1f5f9" stroke="#94a3b8" />
+                            <path d="M155,90 Q160,100 155,110 Q145,115 145,100 Q145,85 155,90" fill="#f1f5f9" stroke="#94a3b8" />
+                            <circle cx="50" cy="100" r="2" fill="#06b6d4" />
+                            <circle cx="150" cy="100" r="2" fill="#06b6d4" />
+                            <path d="M65,55 Q100,35 135,55 Q130,70 100,72 Q70,70 65,55" fill="#f1f5f9" opacity="0.5" />
+
+                            <g class="robot-eye">
+                                <path d="M65,95 Q80,85 95,95 Q80,105 65,95" fill="#1e293b" />
+                                <circle cx="80" cy="95" r="5" fill="#06b6d4" />
+                                <circle cx="80" cy="95" r="2" fill="#ecfeff" />
+                                <path d="M105,95 Q120,85 135,95 Q120,105 105,95" fill="#1e293b" />
+                                <circle cx="120" cy="95" r="5" fill="#06b6d4" />
+                                <circle cx="120" cy="95" r="2" fill="#ecfeff" />
+                            </g>
+
+                            <g transform="translate(100, 135)">
+                                <rect x="-20" y="-8" width="40" height="16" rx="8" fill="#f1f5f9" />
+                                <path id="viseme-idle" class="viseme active" d="M-15,0 Q0,2 15,0" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" />
+                                <path id="viseme-a" class="viseme" d="M-12,-2 Q0,8 12,-2 Q0,-6 -12,-2 Z" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" />
+                                <path id="viseme-e" class="viseme" d="M-15,-1 Q0,3 15,-1 Q0,-3 -15,-1 Z" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" />
+                                <circle id="viseme-o" class="viseme" cx="0" cy="0" r="5" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" />
+                                <path id="viseme-m" class="viseme" d="M-12,0 L12,0" stroke="#06b6d4" stroke-width="2" />
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- Estado -->
+                    <div class="absolute bottom-2 right-2 bg-cyan-500 w-5 h-5 rounded-full border-2 border-white z-30 animate-pulse shadow-lg shadow-cyan-500/50" title="En línea"></div>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-800 mb-1">Guía IA</h3>
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-4">Módulo de MicroAprendizaje</p>
+
+                <!-- Ecualizador -->
+                <div id="equalizer" class="h-8 flex items-end justify-center gap-1 mb-4 opacity-50">
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                </div>
+
+                <!-- Controles TTS -->
+                <div class="w-full space-y-3">
+                    <select id="voice-select" class="w-full text-xs p-2 rounded border border-gray-200 bg-gray-50 text-gray-700 focus:ring-2 focus:ring-accent outline-none">
+                        <option value="">Cargando voces...</option>
+                    </select>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="startTTS('summary')" id="tts-summary-btn" class="w-full bg-accent hover:bg-primary text-white font-semibold py-2 px-2 rounded-lg shadow-md transition-transform transform hover:scale-105 flex items-center justify-center gap-1 group text-xs sm:text-sm">
+                            <i data-lucide="play-circle" class="w-4 h-4 group-hover:fill-current"></i>
+                            <span>Resumen</span>
+                        </button>
+                        
+                        <button onclick="startTTS('full')" id="tts-full-btn" class="w-full bg-white text-accent border border-accent hover:bg-orange-50 font-semibold py-2 px-2 rounded-lg shadow-sm transition-transform transform hover:scale-105 flex items-center justify-center gap-1 group text-xs sm:text-sm">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>Lectura</span>
+                        </button>
+                    </div>
+                    <button onclick="stopTTS()" class="w-full text-xs text-red-500 hover:text-red-700 font-semibold mt-2">Detener Audio</button>
+                </div>
+
+                <div class="mt-6 text-left w-full bg-primaryLight p-3 rounded-lg border border-orange-100">
+                    <p class="text-xs text-orange-800 italic leading-tight">
+                        <i data-lucide="info" class="w-3 h-3 inline mr-1"></i>
+                        Selecciona una sección y usa los controles para escuchar la guía.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- PANEL DERECHO: Contenido Principal -->
+        <main class="flex-1 flex flex-col relative bg-white">
+            
+            <!-- Header de Navegación -->
+            <header class="bg-primary p-4 shadow-md z-10 sticky top-0 border-b border-primaryDark">
+                <nav class="flex flex-wrap justify-center md:justify-start gap-3">
+                    <button onclick="navigate('inicio')" id="btn-inicio" class="nav-btn active px-4 py-2 rounded-full text-sm text-white">
+                        <span class="flex items-center gap-2"><i data-lucide="home" class="w-4 h-4"></i> Inicio</span>
+                    </button>
+                    <button onclick="navigate('teoria')" id="btn-teoria" class="nav-btn px-4 py-2 rounded-full text-sm text-white">
+                        <span class="flex items-center gap-2"><i data-lucide="network" class="w-4 h-4"></i> Teoría</span>
+                    </button>
+                    <button onclick="navigate('contenidos')" id="btn-contenidos" class="nav-btn px-4 py-2 rounded-full text-sm text-white">
+                        <span class="flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4"></i> Dimensiones</span>
+                    </button>
+                    <button onclick="navigate('evaluacion')" id="btn-evaluacion" class="nav-btn px-4 py-2 rounded-full text-sm text-white">
+                        <span class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> Quiz</span>
+                    </button>
+                    <button onclick="navigate('reflexion')" id="btn-reflexion" class="nav-btn px-4 py-2 rounded-full text-sm text-white">
+                        <span class="flex items-center gap-2"><i data-lucide="lightbulb" class="w-4 h-4"></i> Reflexión</span>
+                    </button>
+                </nav>
+            </header>
+
+            <!-- Área de Contenido Dinámico -->
+            <div id="content-area" class="flex-1 p-8 overflow-y-auto h-[600px] scroll-smooth">
+                
+                <!-- SECCIÓN: INICIO -->
+                <section id="sec-inicio" class="section-content animate-fade-in block">
+                    <div class="max-w-3xl mx-auto">
+                        <h1 class="text-4xl font-extrabold text-primaryDark mb-6 border-b-4 border-orange-200 pb-2">Definiendo la Transformación Digital</h1>
+                        
+                        <div class="bg-orange-50 border-l-4 border-primary p-6 mb-8 rounded-r-lg shadow-sm">
+                            <p class="text-xl text-gray-800 font-medium italic">
+                                "La Dx es más que adoptar tecnologías para realizar operaciones comerciales más rápido. Es una serie de cambios profundos."
+                            </p>
+                        </div>
+
+                        <!-- 2 Párrafos Texto Base -->
+                        <div class="content-prose text-gray-700 leading-relaxed space-y-6 text-justify mb-8">
+                            <p>
+                                Bienvenidos a este módulo de microaprendizaje basado en la investigación de EDUCAUSE (Brooks & McCormack, 2020). En el entorno actual de la educación superior, la Transformación Digital, comúnmente abreviada como Dx, se ha convertido en un imperativo estratégico. Sin embargo, existe una confusión generalizada que equipara la Dx con la simple digitalización de documentos o la actualización de software. Este módulo busca desmitificar el concepto, estableciendo una base teórica sólida.
+                            </p>
+                            <p>
+                                A lo largo de esta experiencia interactiva, exploraremos cómo la Dx trasciende la tecnología pura para convertirse en un fenómeno cultural y operativo. Analizaremos por qué EDUCAUSE define la Dx como un proceso coordinado que altera la propuesta de valor de la institución, requiriendo un liderazgo innovador en todos los niveles, no solo en el departamento de TI. Prepárese para cuestionar sus suposiciones sobre lo que significa realmente "ser digital" en la academia moderna.
+                            </p>
+                        </div>
+
+                        <!-- VISUALIZACIÓN POST-TEXTO: Inicio -->
+                        <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden mt-6">
+                            <div class="bg-gray-800 text-white p-3 text-center font-bold uppercase text-sm tracking-widest">Esquema Clave</div>
+                            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                                <div class="text-center space-y-2 opacity-50 grayscale hover:grayscale-0 transition-all duration-300">
+                                    <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                                        <i data-lucide="file-text" class="w-8 h-8 text-gray-500"></i>
+                                    </div>
+                                    <h3 class="font-bold text-gray-600">Digitalización</h3>
+                                    <p class="text-xs text-gray-500">Registros en papel a digital.<br>Optimización básica.</p>
+                                </div>
+                                <div class="relative text-center space-y-2 scale-110">
+                                    <div class="absolute inset-0 bg-orange-100 rounded-xl -z-10 transform rotate-2"></div>
+                                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg shadow-orange-500/30">
+                                        <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+                                    </div>
+                                    <h3 class="font-bold text-primaryDark text-lg">Transformación (Dx)</h3>
+                                    <p class="text-xs text-gray-600 font-medium">Cambio Cultural Profundo.<br>Nuevo Modelo de Valor.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CONTENIDO ENRIQUECIDO ADICIONAL -->
+                        <div class="deep-dive-text space-y-4">
+                            <h4 class="font-bold text-primary flex items-center gap-2"><i data-lucide="zoom-in" class="w-4 h-4"></i> Profundización Académica</h4>
+                            <p>
+                                Es vital distinguir entre la digitalización simple y la verdadera transformación digital. Mientras que la digitalización puede implicar escanear archivos o usar un sistema de gestión de aprendizaje (LMS) básico, la Dx altera la estructura fundamental de la institución. Según el informe, este cambio coordinado busca eficiencia, sí, pero su fin último es estratégico: redefinir cómo la institución aporta valor a sus estudiantes y partes interesadas en un mundo cada vez más volátil y conectado.
+                            </p>
+                            <p>
+                                Además, la amplitud de la Dx implica que ningún departamento queda exento. Desde la oficina del rector hasta los servicios estudiantiles y las facultades académicas, todos deben alinearse bajo esta nueva visión. El documento enfatiza que la Dx exige una agilidad que muchas veces entra en conflicto con las tradiciones académicas arraigadas. Superar esta inercia institucional requiere no solo nuevas herramientas, sino una mentalidad renovada que valore la flexibilidad y la innovación continua sobre la estabilidad estática del pasado.
+                            </p>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: TEORÍA -->
+                <section id="sec-teoria" class="section-content hidden animate-fade-in">
+                    <h2 class="text-3xl font-bold text-primaryDark mb-6 flex items-center gap-3">
+                        <i data-lucide="network" class="text-accent"></i> La Tríada de la Dx
+                    </h2>
+
+                    <!-- Mapa Conceptual Previo -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary hover:-translate-y-1 transition-transform">
+                            <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto">
+                                <i data-lucide="users" class="text-primary w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-center mb-2 text-gray-800">Cultura</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary hover:-translate-y-1 transition-transform">
+                            <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto">
+                                <i data-lucide="briefcase" class="text-primary w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-center mb-2 text-gray-800">Fuerza Laboral</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary hover:-translate-y-1 transition-transform">
+                            <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto">
+                                <i data-lucide="cpu" class="text-primary w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-center mb-2 text-gray-800">Tecnología</h3>
+                        </div>
+                    </div>
+
+                    <!-- 2 Párrafos Texto Base -->
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 space-y-6 text-justify text-gray-700 mb-8">
+                        <p>
+                            Según la definición formal presentada en el documento de EDUCAUSE, la Transformación Digital (Dx) se conceptualiza como "una serie de cambios profundos y coordinados en la cultura, la fuerza laboral y la tecnología". Esta tríada es esencial; no se puede lograr una verdadera Dx atendiendo solo a uno de estos pilares. La cultura institucional debe evolucionar para aceptar el riesgo y la agilidad, superando las tradiciones estáticas de la educación superior.
+                        </p>
+                        <p>
+                            El objetivo final de esta coordinación no es simplemente la eficiencia operativa, sino permitir "nuevos modelos educativos y operativos". Esto implica una transformación del modelo de negocio y de la propuesta de valor de la institución. La Dx exige una coordinación avanzada entre unidades (TI, academia, administración) y un liderazgo que entienda que la tecnología es el medio, pero la transformación del valor educativo es el fin último.
+                        </p>
+                    </div>
+
+                    <!-- VISUALIZACIÓN POST-TEXTO: Teoría -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-orange-50 p-4 rounded-xl border border-orange-200 flex flex-col items-center justify-center text-center">
+                            <div class="text-4xl font-bold text-primary mb-1">3</div>
+                            <div class="text-sm font-bold text-gray-700 uppercase tracking-wide">Pilares Coordinados</div>
+                            <p class="text-xs text-gray-500 mt-2">Cultura + Personal + Tech</p>
+                        </div>
+                        <div class="bg-gray-800 text-white p-4 rounded-xl shadow-lg flex flex-col justify-center">
+                            <h4 class="font-bold flex items-center gap-2 mb-2 text-accent">
+                                <i data-lucide="target" class="w-4 h-4"></i> Objetivo Final
+                            </h4>
+                            <ul class="text-sm space-y-2 opacity-90">
+                                <li class="flex items-start gap-2"><i data-lucide="check" class="w-3 h-3 mt-1 text-green-400"></i> Nuevos Modelos Educativos</li>
+                                <li class="flex items-start gap-2"><i data-lucide="check" class="w-3 h-3 mt-1 text-green-400"></i> Propuesta de Valor Transformada</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- CONTENIDO ENRIQUECIDO ADICIONAL -->
+                    <div class="deep-dive-text space-y-4">
+                        <h4 class="font-bold text-primary flex items-center gap-2"><i data-lucide="zoom-in" class="w-4 h-4"></i> Interdependencia Crítica</h4>
+                        <p>
+                            Analizando la tríada en profundidad, vemos que la tecnología actúa meramente como un habilitador. Sin embargo, la verdadera barrera suele ser la cultura y la fuerza laboral. Si el personal no posee las competencias digitales necesarias o si la cultura organizacional castiga el fracaso en lugar de fomentar la experimentación, la tecnología más avanzada será inútil. La Dx requiere una reingeniería de los roles laborales y una inversión significativa en el desarrollo profesional para preparar a la institución para el futuro.
+                        </p>
+                        <p>
+                            Por otro lado, la transformación del modelo de negocio es quizás el aspecto más desafiante. No se trata solo de ofrecer cursos en línea, sino de repensar cómo se crea, certifica y distribuye el conocimiento. Esto puede significar desde micro-credenciales hasta asociaciones público-privadas inéditas. La coordinación avanzada que menciona EDUCAUSE es el pegamento que mantiene unidos estos esfuerzos dispares, asegurando que la innovación en un área no genere fricción o ineficiencia en otra.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: CONTENIDOS -->
+                <section id="sec-contenidos" class="section-content hidden animate-fade-in">
+                    <h2 class="text-3xl font-bold text-primaryDark mb-6 flex items-center gap-3">
+                        <i data-lucide="layers" class="text-accent"></i> El Viaje de la Transformación
+                    </h2>
+
+                    <!-- 2 Párrafos Texto Base -->
+                    <div class="space-y-6 text-justify text-gray-700 mb-8">
+                        <p>
+                            El documento subraya una distinción crítica: la Dx no es simplemente "migrar registros en papel a una computadora". Eso es digitalización. La Transformación Digital es un viaje evolutivo. Según Brooks y McCormack (2020), "no es una única iniciativa transformadora sino un proceso de transformaciones cada vez más consecuentes". Esto significa que las instituciones deben prepararse para un estado de cambio perpetuo, donde la flexibilidad y la agilidad son las nuevas monedas de cambio.
+                        </p>
+                        <p>
+                            Además, el alcance de la Dx es "amplio y profundo". Se extiende a través de toda la institución, rompiendo los silos departamentales tradicionales. La investigación sugiere que el éxito en la Dx requiere que todos los miembros de la comunidad educativa, desde el personal de soporte hasta los altos directivos, comprendan su rol en este ecosistema digital. No se trata solo de implementar un nuevo LMS, sino de redefinir cómo la institución interactúa con sus estudiantes.
+                        </p>
+                    </div>
+
+                    <!-- VISUALIZACIÓN POST-TEXTO: Contenidos -->
+                    <div class="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-center font-bold text-primaryDark mb-4 flex items-center justify-center gap-2">
+                            <i data-lucide="map" class="w-5 h-5"></i> Características del Viaje Dx
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Card 1 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent">
+                                <div class="font-bold text-gray-800 text-sm mb-1">Proceso Continuo</div>
+                                <p class="text-xs text-gray-500">No es un evento único, es evolución constante.</p>
+                            </div>
+                             <!-- Card 2 -->
+                             <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent">
+                                <div class="font-bold text-gray-800 text-sm mb-1">Alcance Profundo</div>
+                                <p class="text-xs text-gray-500">Impacta toda la institución, no solo TI.</p>
+                            </div>
+                             <!-- Card 3 -->
+                             <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent">
+                                <div class="font-bold text-gray-800 text-sm mb-1">Rompe Silos</div>
+                                <p class="text-xs text-gray-500">Requiere coordinación transversal.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONTENIDO ENRIQUECIDO ADICIONAL -->
+                    <div class="deep-dive-text space-y-4">
+                        <h4 class="font-bold text-primary flex items-center gap-2"><i data-lucide="zoom-in" class="w-4 h-4"></i> Agilidad Institucional</h4>
+                        <p>
+                            La metáfora del "viaje" es crucial porque gestiona las expectativas de los stakeholders. A menudo, las administraciones universitarias buscan soluciones rápidas o proyectos con fechas de finalización claras. Sin embargo, la Dx es iterativa; cada transformación habilita la siguiente. Este ciclo continuo exige una resiliencia institucional donde la adaptación al cambio se convierte en una competencia central, permitiendo responder a disrupciones externas (como pandemias o cambios demográficos) con rapidez.
+                        </p>
+                        <p>
+                            Romper los silos es otra dimensión crítica de este viaje. Tradicionalmente, la TI, los asuntos académicos y la administración financiera operan en esferas separadas. La Dx obliga a una convergencia donde los datos fluyen libremente entre estas unidades para crear una visión holística del estudiante y de la operación institucional. Esta integración permite tomar decisiones basadas en datos en tiempo real, optimizando recursos y personalizando la experiencia educativa a una escala que antes era imposible.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: EVALUACIÓN -->
+                <section id="sec-evaluacion" class="section-content hidden animate-fade-in">
+                    <h2 class="text-3xl font-bold text-primaryDark mb-6">Autoevaluación</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="quiz-card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                            <p class="font-bold text-lg mb-4 text-gray-800">1. ¿Cuáles son los tres componentes clave de la Dx?</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors">A. Hardware, Software y Redes.</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors">B. Cultura, Fuerza Laboral y Tecnología.</button>
+                            </div>
+                            <div class="feedback mt-3 hidden p-3 rounded-lg text-sm font-semibold"></div>
+                        </div>
+
+                        <div class="quiz-card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                            <p class="font-bold text-lg mb-4 text-gray-800">2. ¿Es la Transformación Digital una iniciativa única?</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors">A. Sí, termina al instalar la tecnología.</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors">B. No, es un viaje continuo.</button>
+                            </div>
+                            <div class="feedback mt-3 hidden p-3 rounded-lg text-sm font-semibold"></div>
+                        </div>
+
+                        <div class="quiz-card bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                            <p class="font-bold text-lg mb-4 text-gray-800">3. La Dx busca transformar principalmente:</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors">A. El modelo de negocio y la propuesta de valor.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors">B. Solo la velocidad de las operaciones.</button>
+                            </div>
+                            <div class="feedback mt-3 hidden p-3 rounded-lg text-sm font-semibold"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: REFLEXIÓN -->
+                <section id="sec-reflexion" class="section-content hidden animate-fade-in">
+                    <h2 class="text-3xl font-bold text-primaryDark mb-6 flex items-center gap-3">
+                        <i data-lucide="lightbulb" class="text-accent"></i> Reflexión Final
+                    </h2>
+
+                    <!-- 2 Párrafos Texto Base -->
+                    <div class="space-y-6 text-justify text-gray-700 mb-8">
+                        <p>
+                            Al concluir este análisis del documento "Definiendo la Transformación Digital", es imperativo reflexionar sobre el futuro. La Dx no es una opción, sino una necesidad existencial para las instituciones que deseen mantenerse relevantes. La colaboración es clave: independientemente de dónde se encuentre una institución en su viaje de Dx, el documento nos invita a "trabajar juntos para comprender mejor la Dx".
+                        </p>
+                        <p>
+                            Finalmente, debemos reconocer a los profesionales de TI y líderes educativos que impulsan este cambio. La invitación está abierta para que usted, como parte de este ecosistema, adopte no solo las herramientas tecnológicas, sino la mentalidad cultural necesaria. La tecnología nos da las herramientas, pero la cultura nos da el propósito.
+                        </p>
+                    </div>
+
+                    <!-- VISUALIZACIÓN POST-TEXTO: Reflexión -->
+                    <div class="bg-primaryDark rounded-xl p-6 text-white shadow-xl relative overflow-hidden">
+                        <!-- Decoración de fondo -->
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-white opacity-10 rounded-full"></div>
+                        <div class="absolute -left-6 -bottom-6 w-32 h-32 bg-accent opacity-20 rounded-full"></div>
+                        
+                        <div class="relative z-10 text-center">
+                            <h3 class="text-xl font-bold mb-4">Factores de Éxito</h3>
+                            <div class="flex flex-wrap justify-center gap-4">
+                                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20 flex items-center gap-2">
+                                    <i data-lucide="users" class="w-4 h-4"></i> Colaboración
+                                </div>
+                                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20 flex items-center gap-2">
+                                    <i data-lucide="zap" class="w-4 h-4"></i> Agilidad
+                                </div>
+                                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20 flex items-center gap-2">
+                                    <i data-lucide="compass" class="w-4 h-4"></i> Liderazgo
+                                </div>
+                            </div>
+                            <p class="mt-4 text-xs opacity-80 italic">"Trabajar juntos para comprender mejor la Dx"</p>
+                        </div>
+                    </div>
+
+                    <!-- CONTENIDO ENRIQUECIDO ADICIONAL -->
+                    <div class="deep-dive-text space-y-4">
+                        <h4 class="font-bold text-primary flex items-center gap-2"><i data-lucide="zoom-in" class="w-4 h-4"></i> Liderazgo y Comunidad</h4>
+                        <p>
+                            El papel del liderazgo es fundamental para navegar la incertidumbre de la Dx. No es suficiente con que el CIO impulse el cambio; se requiere un compromiso visible y activo desde la presidencia y la junta directiva. Este liderazgo compartido ayuda a mitigar la resistencia natural al cambio y valida los esfuerzos de transformación a los ojos de toda la comunidad universitaria. Además, crea el espacio seguro necesario para tomar riesgos calculados e innovar.
+                        </p>
+                        <p>
+                            Por último, el documento hace un llamado a la acción colectiva. La educación superior es un ecosistema global, y los desafíos de la Dx son compartidos a través de fronteras y tipos de instituciones. Compartir las mejores prácticas, los fracasos y las lecciones aprendidas a través de redes como EDUCAUSE no es solo un acto de generosidad, sino una estrategia de supervivencia. Al aprender de las experiencias colectivas, cada institución puede acelerar su propio viaje y evitar errores costosos.
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Inicialización de Iconos
+        lucide.createIcons();
+
+        // NAVEGACIÓN
+        let currentSectionId = 'inicio';
+        function navigate(sectionId) {
+            stopTTS(); // Detener audio al navegar
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${sectionId}`).classList.add('active');
+            
+            document.querySelectorAll('.section-content').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`sec-${sectionId}`);
+            activeSec.classList.remove('hidden');
+            activeSec.classList.add('animate-fade-in');
+            
+            currentSectionId = sectionId;
+        }
+
+        // MOTOR DE AUDIO (TTS) Y ANIMACIONES
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let talkingInterval = null;
+        const voiceSelect = document.getElementById('voice-select');
+
+        function populateVoiceList() {
+            voices = synth.getVoices().filter(voice => voice.lang.startsWith('es'));
+            // Priorizar Google
+            voices.sort((a, b) => a.name.includes('Google') ? -1 : 1);
+
+            voiceSelect.innerHTML = '';
+            if(voices.length === 0) {
+                const option = document.createElement('option');
+                option.textContent = 'No se encontraron voces en español';
+                voiceSelect.appendChild(option);
+                return;
+            }
+
+            voices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.setAttribute('data-lang', voice.lang);
+                option.setAttribute('data-name', voice.name);
+                voiceSelect.appendChild(option);
+            });
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = populateVoiceList;
+        }
+        populateVoiceList();
+
+        function startTTS(mode) {
+            stopTTS();
+
+            let textToRead = "";
+            
+            // LÓGICA DE RESUMEN EXTENDIDO (+50 palabras, introducción pedagógica)
+            if (mode === 'summary') {
+                if (currentSectionId === 'inicio') {
+                    textToRead = "Hola, bienvenidos a este módulo de microaprendizaje. Hoy nos adentraremos en la definición de Transformación Digital según EDUCAUSE. Es crucial entender que no hablamos solo de tecnología, sino de un cambio cultural radical que redefine la misión misma de la educación superior, afectando sus operaciones y su propuesta de valor fundamental.";
+                }
+                else if (currentSectionId === 'teoria') {
+                    textToRead = "En esta sección teórica, desglosaremos la tríada fundamental de la Dx: Cultura, Fuerza Laboral y Tecnología. Veremos cómo estos tres elementos deben coordinarse perfectamente para permitir nuevos modelos educativos, evitando el error común de centrarse únicamente en la adquisición de herramientas digitales sin preparar a las personas que las usarán.";
+                }
+                else if (currentSectionId === 'contenidos') {
+                    textToRead = "Aquí exploraremos la naturaleza evolutiva de la Dx. Es vital comprender que no es un destino final, sino un viaje continuo lleno de etapas. Analizaremos por qué la agilidad institucional y la capacidad de adaptación son más importantes que cualquier software específico en este proceso de cambio constante y profundo.";
+                }
+                else if (currentSectionId === 'reflexion') {
+                    textToRead = "Para concluir, reflexionaremos sobre el futuro y el liderazgo en la era digital. La Dx exige salir de nuestra zona de confort tradicional. Discutiremos la importancia crítica de la colaboración entre instituciones y el rol vital de los líderes para guiar a la comunidad académica hacia esta nueva era de innovación compartida.";
+                }
+                else if (currentSectionId === 'evaluacion') {
+                    textToRead = "Ahora es el momento de poner a prueba lo aprendido. Completa estas tres preguntas clave para autoevaluar tu comprensión sobre los pilares, el proceso y los objetivos de la Transformación Digital. Recuerda que el aprendizaje se consolida mejor cuando reflexionamos activamente sobre los conceptos presentados.";
+                }
+            } else {
+                // LECTURA COMPLETA
+                const activeSec = document.getElementById(`sec-${currentSectionId}`);
+                textToRead = activeSec.innerText;
+            }
+
+            if (!textToRead) return;
+
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            
+            // Usar voz seleccionada o la primera disponible
+            const selectedOption = voiceSelect.selectedOptions[0];
+            if(selectedOption) {
+                const selectedName = selectedOption.getAttribute('data-name');
+                utterance.voice = voices.find(v => v.name === selectedName);
+            }
+            utterance.rate = 1.0;
+
+            // ACTIVAR ANIMACIONES
+            utterance.onstart = () => {
+                document.getElementById('avatar-ring').classList.add('pulse-ring');
+                document.getElementById('equalizer').classList.remove('opacity-50');
+                document.getElementById('equalizer').classList.add('eq-anim');
+                startLipSync();
+            };
+
+            utterance.onend = stopTTS;
+            utterance.onerror = stopTTS;
+
+            synth.speak(utterance);
+        }
+
+        function stopTTS() {
+            if (synth.speaking) synth.cancel();
+            document.getElementById('avatar-ring').classList.remove('pulse-ring');
+            document.getElementById('equalizer').classList.add('opacity-50');
+            document.getElementById('equalizer').classList.remove('eq-anim');
+            stopLipSync();
+        }
+
+        // LIP SYNC SIMULADO
+        function startLipSync() {
+            const visemes = ['viseme-a', 'viseme-e', 'viseme-o', 'viseme-m'];
+            const idle = document.getElementById('viseme-idle');
+            
+            talkingInterval = setInterval(() => {
+                document.querySelectorAll('.viseme').forEach(v => v.classList.remove('active'));
+                const randomId = visemes[Math.floor(Math.random() * visemes.length)];
+                document.getElementById(randomId).classList.add('active');
+            }, 100);
+        }
+
+        function stopLipSync() {
+            clearInterval(talkingInterval);
+            document.querySelectorAll('.viseme').forEach(v => v.classList.remove('active'));
+            document.getElementById('viseme-idle').classList.add('active');
+        }
+
+        // QUIZ LOGIC
+        function checkAnswer(btn, isCorrect) {
+            const parent = btn.parentElement.parentElement;
+            const feedback = parent.querySelector('.feedback');
+            const allBtns = parent.querySelectorAll('button');
+
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                feedback.classList.add('bg-green-100', 'text-green-800');
+                feedback.innerHTML = '<span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> ¡Correcto!</span>';
+            } else {
+                btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                feedback.classList.add('bg-orange-100', 'text-orange-800');
+                feedback.innerHTML = '<span class="flex items-center gap-2"><i data-lucide="x" class="w-4 h-4"></i> Incorrecto.</span>';
+            }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
